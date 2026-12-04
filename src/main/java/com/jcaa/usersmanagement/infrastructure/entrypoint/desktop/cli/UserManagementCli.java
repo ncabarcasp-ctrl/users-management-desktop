@@ -10,13 +10,17 @@ import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.Li
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.ListUsersHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.LoginHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.OperationHandler;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.ReportHandler;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.QueryResultPrinter;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.RadioResponsePrinter;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.UpdateRadioHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.UpdateUserHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ConsoleIO;
-import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.RadioResponsePrinter;
-import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.UserResponsePrinter;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.QueryResultPrinter;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.RadioResponsePrinter;import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.UserResponsePrinter;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.menu.MenuOption;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.RadioController;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ReportController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 import jakarta.validation.ConstraintViolationException;
 import java.util.Map;
@@ -36,6 +40,7 @@ public final class UserManagementCli {
 
   private final UserController userController;
   private final RadioController radioController;
+  private final ReportController reportController;
   private final ConsoleIO console;
 
   public void start() {
@@ -90,8 +95,10 @@ public final class UserManagementCli {
         Map.entry(MenuOption.FIND_RADIO,   new FindRadioByIdHandler(radioController, console, radioPrinter)),
         Map.entry(MenuOption.CREATE_RADIO, new CreateRadioHandler(radioController, console, radioPrinter)),
         Map.entry(MenuOption.UPDATE_RADIO, new UpdateRadioHandler(radioController, console, radioPrinter)),
-        Map.entry(MenuOption.DELETE_RADIO, new DeleteRadioHandler(radioController, console)));
-  }
+        Map.entry(MenuOption.DELETE_RADIO, new DeleteRadioHandler(radioController, console)),
+        Map.entry(
+            MenuOption.REPORTS,
+            new ReportHandler(reportController, console, new QueryResultPrinter(console))));  }
 
   private void printMenu() {
     console.println();

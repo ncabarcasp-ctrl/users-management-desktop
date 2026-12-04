@@ -19,6 +19,7 @@ public enum MenuOption {
   CREATE_RADIO(9, "Create radio"),
   UPDATE_RADIO(10, "Update radio"),
   DELETE_RADIO(11, "Delete radio"),
+  REPORTS(12, "Queries and reports"),
   EXIT(0, "Exit");
 
   private final int number;

@@ -18,27 +18,17 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-/**
- * Tests for DependencyContainer.
- *
- * <p>Covers: full wiring succeeds and exposes a non-null UserController, the same UserController
- * instance is returned on every call (immutable composition graph), and a database connection
- * failure during construction propagates as PersistenceException. DriverManager is mocked
- * statically so no real database is required.
- */
 @DisplayName("DependencyContainer")
 @ExtendWith(MockitoExtension.class)
 class DependencyContainerTest {
 
   @Mock private Connection mockConnection;
 
-  // ── constructor + userController() — happy path
-
   @Test
   @DisplayName(
       "constructor wires all dependencies and userController() returns a non-null UserController")
   void shouldWireAllDependenciesAndExposeNonNullUserController() {
-    // Arrange
+    
     try (final MockedStatic<DriverManager> mockedDriverManager = mockStatic(DriverManager.class)) {
       mockedDriverManager
           .when(
@@ -47,22 +37,20 @@ class DependencyContainerTest {
                       any(String.class), any(String.class), any(String.class)))
           .thenReturn(mockConnection);
 
-      // Act
+      
       final DependencyContainer container = new DependencyContainer();
 
-      // Assert
+      
       assertNotNull(
           container.userController(),
           "userController() must return a non-null UserController after successful construction");
     }
   }
 
-  // ── userController() — immutable composition graph
-
   @Test
   @DisplayName("userController() returns the same UserController instance on every call")
   void shouldReturnTheSameUserControllerInstanceOnEveryCall() {
-    // Arrange
+    
     try (final MockedStatic<DriverManager> mockedDriverManager = mockStatic(DriverManager.class)) {
       mockedDriverManager
           .when(
@@ -72,22 +60,19 @@ class DependencyContainerTest {
           .thenReturn(mockConnection);
       final DependencyContainer container = new DependencyContainer();
 
-      // Act
+    
       final UserController first = container.userController();
       final UserController second = container.userController();
 
-      // Assert
+    
       assertSame(first, second, "userController() must return the same instance on every call");
     }
   }
 
-  // ── constructor — database failure → PersistenceException
-
   @Test
   @DisplayName("constructor propagates PersistenceException when the database connection fails")
   void shouldPropagatePersistenceExceptionWhenDatabaseConnectionFails() {
-    // Arrange — exception built before the static mock to avoid intercepting DriverManager
-    // internal calls during SQLException construction
+    
     final SQLException cause = new SQLException("Connection refused");
     try (final MockedStatic<DriverManager> mockedDriverManager = mockStatic(DriverManager.class)) {
       mockedDriverManager
@@ -97,7 +82,6 @@ class DependencyContainerTest {
                       any(String.class), any(String.class), any(String.class)))
           .thenThrow(cause);
 
-      // Act & Assert
       assertThrows(
           PersistenceException.class,
           DependencyContainer::new,
@@ -105,12 +89,10 @@ class DependencyContainerTest {
     }
   }
 
-  //  radioController()  radio wiring
-
   @Test
   @DisplayName("radioController() returns a non-null RadioController after construction")
   void shouldExposeNonNullRadioController() {
-    // Arrange
+
     try (final MockedStatic<DriverManager> mockedDriverManager = mockStatic(DriverManager.class)) {
       mockedDriverManager
           .when(
@@ -119,13 +101,30 @@ class DependencyContainerTest {
                       any(String.class), any(String.class), any(String.class)))
           .thenReturn(mockConnection);
 
-      // Act
       final DependencyContainer container = new DependencyContainer();
 
-      // Assert
       assertNotNull(
           container.radioController(),
           "radioController() must return a non-null RadioController after successful construction");
+    }
+  }
+
+    @Test
+  @DisplayName("reportController() returns a non-null ReportController after construction")
+  void shouldExposeNonNullReportController() {
+    try (final MockedStatic<DriverManager> mockedDriverManager = mockStatic(DriverManager.class)) {
+      mockedDriverManager
+          .when(
+              () ->
+                  DriverManager.getConnection(
+                      any(String.class), any(String.class), any(String.class)))
+          .thenReturn(mockConnection);
+
+      final DependencyContainer container = new DependencyContainer();
+
+      assertNotNull(
+          container.reportController(),
+          "reportController() must return a non-null ReportController after successful construction");
     }
   }
 }
